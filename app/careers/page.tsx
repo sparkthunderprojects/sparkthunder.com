@@ -76,8 +76,12 @@ const ROLES: RoleCard[] = [
   },
 ];
 
-export default function CareersPage({ searchParams }: { searchParams?: { imprint?: string | string[] } }) {
-  const imprint = normalizeImprint(searchParams?.imprint);
+export default async function CareersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ imprint?: string | string[] }>;
+}) {
+  const imprint = normalizeImprint((await searchParams).imprint);
   const imprintLabel = imprint ? imprintName(imprint).toUpperCase() : null;
   const recruitingLabel = imprint
     ? imprint === 'knightverge'

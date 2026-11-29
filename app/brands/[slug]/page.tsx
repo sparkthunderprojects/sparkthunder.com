@@ -7,10 +7,10 @@ export function generateStaticParams() {
   return BRANDS.map((b) => ({ slug: b.slug }));
 }
 
-type Props = { params: { slug: string } };
+type Props = { params: Promise<{ slug: string }> };
 
-export function generateMetadata({ params }: Props): Metadata {
-  const { slug } = params;
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
   const brand = getBrand(slug);
   if (!brand) return {};
   return {
@@ -21,8 +21,8 @@ export function generateMetadata({ params }: Props): Metadata {
   };
 }
 
-export default function BrandPage({ params }: Props) {
-  const { slug } = params;
+export default async function BrandPage({ params }: Props) {
+  const { slug } = await params;
   const brand = getBrand(slug);
   if (!brand) notFound();
 
