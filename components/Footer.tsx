@@ -41,6 +41,11 @@ export function Footer() {
               </Link>
             </li>
             <li>
+              <Link href="/careers" className="text-white/80 hover:text-white">
+                Careers
+              </Link>
+            </li>
+            <li>
               <Link href="/my-sparkthunder" className="text-white/80 hover:text-white">
                 MySparkthunder
               </Link>

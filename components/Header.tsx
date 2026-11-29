@@ -8,6 +8,7 @@ const NAV = [
   { href: "/brands", label: "Brands" },
   { href: "/about", label: "About" },
   { href: "/shop", label: "Shop" },
+  { href: "/careers", label: "Careers" },
   { href: "/my-sparkthunder", label: "MySparkthunder" },
 ];
 
