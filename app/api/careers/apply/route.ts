@@ -1,12 +1,11 @@
 import { NextResponse } from 'next/server';
 import { validateApplication, normalizeImprint, type ApplicationInput } from '@/lib/careers';
-import { getSupabaseAdmin } from '@/lib/supabase-admin';
+import { getSupabasePublic } from '@/lib/supabase-public';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const MAX_BODY_BYTES = 20_000;
-const TABLE = 'st_artist_applications';
 
 // A light per-address limit. It lives in memory, so each server instance counts
 // on its own; it slows down simple floods without needing another service.
@@ -117,39 +116,29 @@ export async function POST(request: Request) {
   if (!result.ok) return json({ ok: false, errors: result.errors }, 422);
   const application = result.data;
 
-  const supabase = getSupabaseAdmin();
+  const supabase = getSupabasePublic();
   if (!supabase) {
-    console.error('careers apply: SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are not set');
+    console.error('careers apply: NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY are not set');
     return json({ ok: false, message: 'Applications are temporarily unavailable. Please try again later.' }, 503);
   }
 
-  // The same person sending twice in a day is saved once. They still see success.
-  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-  const { data: existing, error: lookupError } = await supabase
-    .from(TABLE)
-    .select('id')
-    .eq('email', application.email)
-    .gte('created_at', since)
-    .limit(1);
-  if (lookupError) {
-    console.error('careers apply lookup failed', lookupError.message);
-    return json({ ok: false, message: 'We could not save your application. Please try again in a moment.' }, 500);
-  }
-  if (existing && existing.length > 0) return json({ ok: true });
-
-  const { error } = await supabase.from(TABLE).insert({
-    full_name: application.full_name,
-    email: application.email,
-    location_timezone: application.location_timezone,
-    primary_role: application.primary_role,
-    preferred_imprint: application.preferred_imprint,
-    referring_imprint: normalizeImprint(application.referring_imprint) ?? 'direct',
-    portfolio_url: application.portfolio_url,
-    sequential_sample_url: application.sequential_sample_url,
-    page_rate: application.page_rate,
-    weekly_capacity: application.weekly_capacity,
-    notes: application.notes || null,
-    human_art_wfh_agreed: application.human_art_wfh_agreed,
+  // Saved by one database function (the table itself is closed to the public).
+  // The same person sending twice in a day is saved once; they still see success.
+  const { error } = await supabase.rpc('st_submit_application', {
+    p: {
+      full_name: application.full_name,
+      email: application.email,
+      location_timezone: application.location_timezone,
+      primary_role: application.primary_role,
+      preferred_imprint: application.preferred_imprint,
+      referring_imprint: normalizeImprint(application.referring_imprint) ?? 'direct',
+      portfolio_url: application.portfolio_url,
+      sequential_sample_url: application.sequential_sample_url,
+      page_rate: application.page_rate,
+      weekly_capacity: application.weekly_capacity,
+      notes: application.notes || '',
+      human_art_wfh_agreed: application.human_art_wfh_agreed,
+    },
   });
   if (error) {
     console.error('careers apply insert failed', error.message);

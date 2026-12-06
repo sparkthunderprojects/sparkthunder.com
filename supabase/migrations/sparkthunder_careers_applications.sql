@@ -1,0 +1,4 @@
+-- Applied to the shared Supabase project on 6 Dec 2026 (schema "sparkthunder" + public.st_submit_application).
+-- Replaces create_artist_applications.sql, which targeted the old project and was never applied.
+-- Table: sparkthunder.artist_applications, closed to the public; platform admins can read/update/delete.
+-- The public form calls the function public.st_submit_application(p jsonb), which also skips a repeat email within 24 hours.
