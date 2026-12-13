@@ -12,9 +12,19 @@ export function BrandTile({ brand, priority = false }: { brand: Brand; priority?
           style={{ background: brand.tileBg }}
         >
           <div
-            className={`absolute inset-0 flex items-center justify-center transition duration-700 ease-out group-hover:scale-[1.06] ${brand.logoBlend ? "" : "p-[12%]"}`}
+            className={`absolute inset-0 flex items-center justify-center transition duration-700 ease-out group-hover:scale-[1.06] ${brand.logoBlend || brand.tileImage ? "" : "p-[12%]"}`}
           >
-            {brand.logo ? (
+            {brand.tileImage ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={brand.tileImage.src}
+                alt=""
+                width={brand.tileImage.width}
+                height={brand.tileImage.height}
+                loading={priority ? "eager" : "lazy"}
+                className="h-auto w-full [mask-image:linear-gradient(to_bottom,transparent,#000_14%,#000_86%,transparent)]"
+              />
+            ) : brand.logo ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={brand.logo.src}

@@ -23,6 +23,13 @@ export type Brand = {
   logoBlend?: boolean;
   /** Wide key-art banner used as the brand page hero. */
   banner?: string;
+  /**
+   * A finished 16:9 title card that already contains the wordmark. The brand page shows it whole
+   * as the hero (no logo or name is drawn over it) and the name is kept for screen readers.
+   */
+  titleCard?: { src: string; width: number; height: number; alt: string };
+  /** Full-width image for the brand tile, faded top and bottom into the tile background. */
+  tileImage?: { src: string; width: number; height: number };
 };
 
 export const SITE = {
@@ -105,6 +112,29 @@ export const BRANDS: Brand[] = [
       { title: "A new world", text: "Its own rules, characters and secrets — separate from Knightverge." },
       { title: "In development", text: "Follow Sparkthunder for the first reveal." },
     ],
+  },
+  {
+    slug: "fablesparks",
+    name: "FableSparks",
+    category: "Animation Studio",
+    tagline: "Stories that spark.",
+    summary: "Sparkthunder's animation studio, creating original animated stories and characters.",
+    description: [
+      "FableSparks Animation Studios is Sparkthunder's home for original animation: new worlds, characters and stories made to be watched.",
+      "The studio is in development. More will be revealed here as the first productions take shape.",
+    ],
+    status: "In development",
+    art: "radial-gradient(120% 90% at 50% 100%, #f59e0b 0%, transparent 45%), linear-gradient(180deg,#050a2e,#1b2a8c)",
+    accent: "#fbbf24",
+    titleCard: {
+      src: "/brands/banners/fablesparks-title-card.jpg",
+      width: 1672,
+      height: 941,
+      alt: "FableSparks Animation Studios: a glowing comet traces an S through a starry twilight sky above a calm sea.",
+    },
+    tileImage: { src: "/brands/banners/fablesparks-title-card.jpg", width: 1672, height: 941 },
+    tileBg: "linear-gradient(180deg,#010521 0%,#0b1a63 50%,#010521 100%)",
+    tone: "dark",
   },
   {
     slug: "shadeveil",
